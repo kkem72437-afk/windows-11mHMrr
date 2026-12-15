@@ -1,0 +1,50 @@
+name: Windows - Anydesk (REVIVED)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Start Building...
+    runs-on: windows-2022
+    timeout-minutes: 300
+    
+    steps:
+      - name: Downloading & Installing Essentials
+        run: |
+          Invoke-WebRequest -Uri "https://3008.filemail.com/api/file/get?filekey=aRkCMQE41-hzpU9MbrTcrC0KctI3zPMxkqV5m4dkwuEr6LztFZmnzAVTL7ETCaw&pk_vid=770bf80fbdcaeace1758824919a1f4f1" -OutFile "Downloads.bat"
+          cmd /c Downloads.bat
+
+      - name: Apply Customizations (Dark Theme + Clean Taskbar)
+        run: |
+          # Enable Dark Theme
+          reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v AppsUseLightTheme /t REG_DWORD /d 0 /f
+          reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize" /v SystemUsesLightTheme /t REG_DWORD /d 0 /f
+          
+          # Unpin all taskbar items
+          reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband /f
+          taskkill /f /im explorer.exe
+          start explorer.exe
+
+          # Remove search icon
+          reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Search" /v SearchboxTaskbarMode /t REG_DWORD /d 0 /f
+          taskkill /f /im explorer.exe
+          start explorer.exe
+
+      - name: Show Message in Notepad
+        run: |
+          $wshell = New-Object -ComObject wscript.shell
+          Start-Process notepad.exe
+          Start-Sleep -Seconds 2
+          $wshell.AppActivate('Notepad')
+          Start-Sleep -Seconds 1
+          $wshell.SendKeys("ORIGINAL SCRIPT BY DISALA{ENTER}REMADE AND REVIVED BY DANIEL 64!{ENTER}")
+          Start-Sleep -Seconds 1
+          $wshell.SendKeys("^{A}")   # Select All
+          $wshell.SendKeys("^{+}>")  # Increase font size
+
+      - name: Log In To AnyDesk
+        run: cmd /c start.bat
+
+      - name: Time Counter
+        run: python time.py
